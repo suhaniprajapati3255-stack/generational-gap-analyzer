@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generational Language Gap Analyzer</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #7c3aed;
+      --secondary: #06b6d4;
+      --glass: rgba(255, 255, 255, 0.15);
+      --glass-border: rgba(255, 255, 255, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      /* Hyper-vibrant saturated gradient */
+      background: linear-gradient(135deg, #6b5ac7 0%, #d8b4f0 50%, #d268e7 100%);
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ✨ FLOATING BUBBLES BACKGROUND */
+    .bubbles-container {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bubble {
+      position: absolute;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      color: white;
+      white-space: nowrap;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      animation: floatMove ease-in-out infinite;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    @keyframes floatMove {
+      0% {
+        transform: translate(0, 0) rotate(0deg);
+      }
+
+      33% {
+        transform: translate(30px, -50px) rotate(5deg);
+      }
+
+      66% {
+        transform: translate(-20px, -100px) rotate(-5deg);
+      }
+
+      100% {
+        transform: translate(0, 0) rotate(0deg);
+      }
+    }
+
+    /* 🧊 GLASSMORPHISM CONTAINER */
+    .container {
+      background: rgba(255, 255, 255, 0.05);
+      /* Frosted Glass Alpha */
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      /* Sharp crisp white border */
+      background-clip: padding-box;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      /* Depth shadow */
+      padding: 3rem;
+      border-radius: 30px;
+      width: 90%;
+      max-width: 550px;
+      text-align: center;
+      z-index: 10;
+
+      /* 🆕 SCROLLABLE FIX */
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    /* 🆕 CUSTOM SCROLLBAR (MATCHES GLASS STYLE) */
+    .container::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .container::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .container::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+    }
+
+    .container::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(to right, #ffffff, #94fbff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+      text-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .subtitle {
+      color: #000000;
+      margin-bottom: 2.5rem;
+      font-size: 1.05rem;
+      font-weight: 300;
+    }
+
+    /* INPUT STYLING */
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 1.2rem;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      /* Very light glass input */
+      color: #ffffff;
+      font-size: 1.1rem;
+      font-family: 'Outfit', sans-serif;
+      outline: none;
+      margin-bottom: 1.5rem;
+      transition: all 0.3s ease;
+      resize: none;
+    }
+
+    textarea:focus {
+      border-color: var(--secondary);
+      background: rgba(0, 0, 0, 0.4);
+      box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.15);
+    }
+
+    textarea::placeholder {
+      color: #475569;
+    }
+
+    /* BUTTON STYLING */
+    button {
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      color: white;
+      border: none;
+      padding: 1.1rem;
+      width: 100%;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 18px;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      margin-bottom: 1rem;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 30px rgba(124, 58, 237, 0.4);
+      filter: brightness(1.1);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    /* 📦 RESULT BOX */
+    #result {
+      margin-top: 2rem;
+      padding: 2rem;
+      border-radius: 20px;
+      display: none;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.1);
+      /* Frosted result box */
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.5s cubic-bezier(0.23, 1, 0.320, 1);
+    }
+
+    #result.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .label {
+      font-weight: 600;
+      color: #0f172a; /* Deep dark label */
+      display: inline-block;
+      width: 120px;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+    }
+
+    #gen,
+    #conf,
+    #tone {
+      font-weight: 700;
+      color: #0f172a; /* Sharp dark output */
+      font-size: 1.25rem;
+    }
+
+    #explanation-box {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    #explanation-box p strong {
+      color: #0f172a;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+    }
+
+    #expl {
+      color: #0f172a; /* Dark Meaning text */
+      font-size: 1.3rem;
+      line-height: 1.6;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+
+    /* OTHER STATES */
+    #error {
+      color: #f87171;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .loading {
+      margin-top: 1rem;
+      color: #64748b;
+      font-size: 0.9rem;
+      display: none;
+      font-style: italic;
+    }
+
+    /* 🫧 BUBBLE POSITIONS */
+    .b1 {
+      top: 10%;
+      left: 10%;
+      animation-duration: 8s;
+    }
+
+    .b2 {
+      top: 15%;
+      right: 15%;
+      animation-duration: 12s;
+      animation-delay: -2s;
+    }
+
+    .b3 {
+      top: 40%;
+      left: 5%;
+      animation-duration: 10s;
+      animation-delay: -5s;
+    }
+
+    .b4 {
+      top: 60%;
+      right: 5%;
+      animation-duration: 15s;
+    }
+
+    .b5 {
+      bottom: 10%;
+      left: 20%;
+      animation-duration: 7s;
+    }
+
+    .b6 {
+      bottom: 15%;
+      right: 25%;
+      animation-duration: 11s;
+      animation-delay: -1s;
+    }
+
+    .b7 {
+      top: 50%;
+      left: 45%;
+      animation-duration: 9s;
+      opacity: 0.5;
+    }
+
+    .b8 {
+      bottom: 5%;
+      right: 10%;
+      animation-duration: 13s;
+    }
+
+    .b9 {
+      top: 70%;
+      left: 8%;
+      animation-duration: 10s;
+    }
+
+    .b10 {
+      top: 5%;
+      right: 40%;
+      animation-duration: 14s;
+    }
+
+    .b11 {
+      bottom: 30%;
+      left: 2%;
+      animation-duration: 16s;
+    }
+
+    .b12 {
+      bottom: 40%;
+      right: 15%;
+      animation-duration: 9s;
+    }
+
+    .b13 {
+      top: 25%;
+      left: 25%;
+      animation-duration: 11s;
+    }
+
+    .b14 {
+      bottom: 20%;
+      left: 50%;
+      animation-duration: 14s;
+    }
+
+    .b15 {
+      top: 80%;
+      right: 30%;
+      animation-duration: 12s;
+    }
+
+    .b16 {
+      top: 30%;
+      right: 35%;
+      animation-duration: 15s;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 🫧 BUBBLES BACKGROUND -->
+  <div class="bubbles-container">
+    <span class="bubble b1">No Cap 🎧</span>
+    <span class="bubble b2">Aura Points ✨</span>
+    <span class="bubble b3">Brain Rot 🧠</span>
+    <span class="bubble b4">Slay 💅</span>
+    <span class="bubble b5">Rizz 🤫🧏</span>
+    <span class="bubble b6">Unc 👴</span>
+    <span class="bubble b7">Locking In 🔒</span>
+    <span class="bubble b8">Bussin 🔥</span>
+    <span class="bubble b9">Groovy ✌️</span>
+    <span class="bubble b10">Radical 🎸</span>
+    <span class="bubble b11">Vibe 🎶</span>
+    <span class="bubble b12">Lowkey 🤫</span>
+    <span class="bubble b13">Glow Up 🌟</span>
+    <span class="bubble b14">Delulu 🌈</span>
+    <span class="bubble b15">Sus 🤨</span>
+    <span class="bubble b16">Main Character 🎬</span>
+  </div>
+
+  <div class="container">
+    <h1>Generational Gap Analyzer</h1>
+    <p class="subtitle">Translate slang, emojis, & tone variations across generations.</p>
+
+    <textarea id="input" placeholder="e.g. Bro has rizz no cap 👍"></textarea>
+    <button id="detectBtn" onclick="detect()">Analyze Message</button>
+
+    <div id="loading" class="loading">Analyzing NLP patterns...</div>
+    <div id="error"></div>
+
+    <div id="result">
+      <p><span class="label">Generation:</span> <span id="gen"></span></p>
+      <p><span class="label">Confidence:</span> <span id="conf"></span></p>
+      <p><span class="label">Tone:</span> <span id="tone"></span></p>
+
+      <div id="explanation-box">
+        <p><strong>Meaning:</strong></p>
+        <p id="expl"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function detect() {
+      const text = document.getElementById('input').value.trim();
+      const errorDiv = document.getElementById('error');
+      const resultDiv = document.getElementById('result');
+      const loadingDiv = document.getElementById('loading');
+      const btn = document.getElementById('detectBtn');
+
+      if (!text) return;
+
+      errorDiv.style.display = 'none';
+      resultDiv.style.display = 'none';
+      resultDiv.classList.remove('show');
+
+      loadingDiv.style.display = 'block';
+      btn.disabled = true;
+      btn.innerText = "Analyzing Context...";
+
+      try {
+        const response = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+
+        if (!response.ok) throw new Error('Server unreachable. Please restart backend.');
+
+        const data = await response.json();
+
+        document.getElementById('gen').textContent = data.generation;
+        document.getElementById('conf').textContent = data.confidence;
+        document.getElementById('tone').textContent = data.tone;
+        document.getElementById('expl').textContent = data.explanation;
+
+        resultDiv.style.display = 'block';
+        setTimeout(() => {
+          resultDiv.classList.add('show');
+        }, 50);
+
+      } catch (err) {
+        errorDiv.textContent = err.message;
+        errorDiv.style.display = 'block';
+      } finally {
+        loadingDiv.style.display = 'none';
+        btn.disabled = false;
+        btn.innerText = "Analyze Message";
+      }
+    }
+  </script>
+
+</body>
+
+</html>

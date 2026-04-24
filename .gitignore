@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.vscode/
+*.pkl
+*.csv
+# Don't ignore the master dataset if you want it on GitHub, 
+# but usually, we ignore large data files.
+# For now, we will ALLOW the CSV so your project works immediately.
+!generation_dataset_v2.csv
+!generation_model.pkl
+!generation_vectorizer.pkl
